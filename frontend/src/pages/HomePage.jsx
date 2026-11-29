@@ -47,7 +47,6 @@ export default function HomePage() {
       <section className="hero">
         <div className="container hero__inner">
           <div className="hero__copy">
-            <span className="hero__eyebrow">Build · Upgrade · Game</span>
             <h1 className="hero__title">
               Máy tính và linh kiện <span>chính hãng</span> cho mọi cấu hình
             </h1>

@@ -74,6 +74,8 @@ services:
       dockerfile: seed/Dockerfile
     environment:
       <<: *app-env
+      # Product placeholder image size, WIDTHxHEIGHT (e.g. PLACEHOLDER_SIZE=400x300 docker compose up -d)
+      PLACEHOLDER_SIZE: ${PLACEHOLDER_SIZE:-200x200}
     volumes:
       - uploads:/app/uploads
     depends_on:
