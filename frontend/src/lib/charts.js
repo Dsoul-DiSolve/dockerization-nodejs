@@ -23,26 +23,26 @@ Chart.register(
   PointElement,
   Tooltip,
 );
-Chart.defaults.font.family = "'IBM Plex Sans', system-ui, sans-serif";
+Chart.defaults.font.family = "'Be Vietnam Pro', system-ui, sans-serif";
 Chart.defaults.font.size = 12;
-Chart.defaults.color = '#6b675f';
+Chart.defaults.color = '#56627a';
 Chart.defaults.plugins.legend.labels.usePointStyle = true;
 Chart.defaults.plugins.legend.labels.boxWidth = 8;
 
 // Categorical palette (colour-blind friendly ordering).
 export const PALETTE = [
   '#2457f5',
-  '#2f6f5e',
-  '#c2410c',
-  '#d4a017',
-  '#6e4aa3',
-  '#b42318',
-  '#4a8fa8',
-  '#a8547a',
-  '#8f8a80',
-  '#6b4f1d',
+  '#12805c',
+  '#e2382f',
+  '#f5a524',
+  '#6b3fd4',
+  '#0c6ba8',
+  '#d6409f',
+  '#7d879b',
+  '#0f9fa8',
+  '#a16207',
 ];
-export const C = { revenue: '#2457f5', profit: '#2f6f5e', orders: '#d4a017', products: '#6e4aa3' };
+export const C = { revenue: '#2457f5', profit: '#12805c', orders: '#f5a524', products: '#6b3fd4' };
 
 export const compactVnd = (v) => {
   const n = Number(v);
@@ -54,14 +54,14 @@ export const compactVnd = (v) => {
 export const moneyAxis = {
   beginAtZero: true,
   ticks: { callback: compactVnd },
-  grid: { color: '#efece5' },
+  grid: { color: '#eef1f6' },
   border: { display: false },
 };
 
 export const countAxis = {
   beginAtZero: true,
   ticks: { precision: 0 },
-  grid: { color: '#efece5' },
+  grid: { color: '#eef1f6' },
   border: { display: false },
 };
 

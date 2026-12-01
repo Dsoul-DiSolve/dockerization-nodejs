@@ -50,7 +50,6 @@ export default function SiteFooter() {
         </div>
       </div>
       <div className="container site-footer__bottom">
-        <span>© {new Date().getFullYear()} Circuit.</span>
         <span>VAT 10% được cộng vào đơn khi thanh toán.</span>
       </div>
     </footer>

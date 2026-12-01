@@ -1,6 +1,6 @@
 // One-shot, idempotent seeder (run by the `seed` service before the api replicas start).
-// Seeds only when the database is empty; always (re)writes the placeholder product images into
-// the shared uploads volume.
+// Seeds only when the database is empty; always (re)writes missing product images into the
+// shared uploads volume.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import mongoose from 'mongoose';
@@ -67,10 +67,10 @@ async function writeImages(products) {
   for (const { category, def, slug } of products) {
     const files = productImages(category, def);
     for (let i = 0; i < files.length; i += 1) {
-      // Always (re)write so a changed PLACEHOLDER_SIZE takes effect on an existing volume.
       const file = path.join(IMG_DIR, `${slug}-${i + 1}.svg`);
-      const current = await fs.readFile(file, 'utf8').catch(() => null);
-      if (current !== files[i]) {
+      try {
+        await fs.access(file);
+      } catch {
         await fs.writeFile(file, files[i]);
         written += 1;
       }

@@ -46,13 +46,12 @@
   border-color: var(--brand-700);
 }
 .btn--accent {
-  --btn-bg: var(--ink-900);
+  --btn-bg: var(--accent-600);
   --btn-fg: var(--white);
-  --btn-border: var(--ink-900);
+  --btn-border: var(--accent-600);
 }
 .btn--accent:hover:not(:disabled) {
-  background: var(--ink-700);
-  border-color: var(--ink-700);
+  background: #c92d25;
 }
 .btn--dark {
   --btn-bg: var(--ink-900);
@@ -278,10 +277,9 @@
 }
 .section__eyebrow {
   display: block;
-  font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  font-weight: 500;
-  letter-spacing: 0.06em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--brand-600);
   margin-bottom: 4px;
@@ -448,7 +446,7 @@
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgb(18 17 15 / 0.5);
+  background: rgb(7 12 23 / 0.5);
   backdrop-filter: blur(2px);
   animation: fade-in var(--dur) var(--ease);
 }
@@ -546,7 +544,6 @@
 
 /* ---------- Price & rating ---------- */
 .price {
-  font-family: var(--font-display);
   font-weight: 700;
   color: var(--accent-600);
   font-variant-numeric: tabular-nums;

@@ -12,7 +12,7 @@ export default function Logo() {
             strokeWidth="3.4"
             strokeLinecap="round"
           />
-          <circle cx="22.5" cy="16" r="2.2" fill="#1c1b18" />
+          <circle cx="22.5" cy="16" r="2.2" fill="#ff5a4e" />
         </svg>
       </span>
       <span>
