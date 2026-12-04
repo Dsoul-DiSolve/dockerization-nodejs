@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ShoppingBag } from 'lucide-react';
+import { ExternalLink, ShoppingBag } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { formatDateTime, formatPrice } from '../../lib/format.js';
 import { useTitle } from '../../lib/hooks.js';
@@ -9,6 +9,7 @@ import { StatusBadge } from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Pagination from '../../components/ui/Pagination.jsx';
 import { EmptyState, ErrorState, PageLoader } from '../../components/ui/States.jsx';
+import { RowDetailCell, RowDetailHead, RowDetailSheet } from '../../components/admin/RowDetail.jsx';
 
 const RANGES = [
   { value: 'all', label: 'Tất cả' },
@@ -29,6 +30,7 @@ export default function AdminOrdersPage() {
   const to = params.get('to') || '';
   const [draft, setDraft] = useState({ from, to });
   const [rangeError, setRangeError] = useState('');
+  const [detail, setDetail] = useState(null);
 
   const query = {
     range,
@@ -116,12 +118,13 @@ export default function AdminOrdersPage() {
               <thead>
                 <tr>
                   <th>Mã đơn</th>
-                  <th>Khách hàng</th>
-                  <th>Ngày đặt</th>
-                  <th className="num">SL</th>
-                  <th>Thanh toán</th>
-                  <th className="num">Tổng tiền</th>
+                  <th className="hide-mobile">Khách hàng</th>
+                  <th className="hide-mobile">Ngày đặt</th>
+                  <th className="num hide-mobile">SL</th>
+                  <th className="hide-mobile">Thanh toán</th>
+                  <th className="num hide-mobile">Tổng tiền</th>
                   <th>Trạng thái</th>
+                  <RowDetailHead />
                 </tr>
               </thead>
               <tbody>
@@ -139,27 +142,50 @@ export default function AdminOrdersPage() {
                         <span className="badge badge--violet badge--plain">{o.discountCode}</span>
                       )}
                     </td>
-                    <td>
+                    <td className="hide-mobile">
                       <div className="cell-stack">
                         <strong>{o.customerName}</strong>
                         <span className="muted">{o.email}</span>
                       </div>
                     </td>
-                    <td className="tabular">{formatDateTime(o.createdAt)}</td>
-                    <td className="num">{o.itemCount}</td>
-                    <td>{o.paymentMethod === 'card' ? 'Thẻ' : 'COD'}</td>
-                    <td className="num">
+                    <td className="tabular hide-mobile">{formatDateTime(o.createdAt)}</td>
+                    <td className="num hide-mobile">{o.itemCount}</td>
+                    <td className="hide-mobile">{o.paymentMethod === 'card' ? 'Thẻ' : 'COD'}</td>
+                    <td className="num hide-mobile">
                       <b>{formatPrice(o.total)}</b>
                     </td>
                     <td>
                       <StatusBadge status={o.status} />
                     </td>
+                    <RowDetailCell onOpen={() => setDetail(o)} />
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         </section>
+      )}
+      {detail && (
+        <RowDetailSheet
+          open
+          onClose={() => setDetail(null)}
+          title={`Đơn ${detail.orderNumber}`}
+          fields={[
+            { label: 'Khách hàng', value: detail.customerName },
+            { label: 'Email', value: detail.email },
+            { label: 'Ngày đặt', value: formatDateTime(detail.createdAt) },
+            { label: 'Số lượng', value: detail.itemCount },
+            { label: 'Thanh toán', value: detail.paymentMethod === 'card' ? 'Thẻ' : 'COD' },
+            { label: 'Mã giảm giá', value: detail.discountCode },
+            { label: 'Tổng tiền', value: <b>{formatPrice(detail.total)}</b> },
+            { label: 'Trạng thái', value: <StatusBadge status={detail.status} /> },
+          ]}
+          actions={
+            <Button to={`/admin/orders/${detail.id}`} variant="primary" icon={<ExternalLink size={16} />}>
+              Xem và đổi trạng thái
+            </Button>
+          }
+        />
       )}
       {data && (
         <Pagination
