@@ -38,7 +38,7 @@ export default function SiteFooter() {
           <h3>Liên hệ</h3>
           <ul className="site-footer__contact">
             <li>
-              <MapPin size={16} /> Số 1 Đường Linh Kiện, Quận 7, TP. Hồ Chí Minh (địa chỉ minh họa)
+              <MapPin size={16} /> Số 1 Đường Linh Kiện, Quận 7, TP. Hồ Chí Minh
             </li>
             <li>
               <Mail size={16} /> hotro@circuit.local
