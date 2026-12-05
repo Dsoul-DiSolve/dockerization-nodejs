@@ -75,6 +75,6 @@ Internal `ai:5000` endpoints (not exposed): `GET /health`, `POST /sentiment`, `P
 
 ## Tests
 
-`cd services/ai && npm test` covers the intent parser (budget formats, brands, models, small talk, follow-up context), the Vietnamese lexicon (negation, diacritics), the blending of model and lexicon scores, and the reply templates.
+`cd source/services/ai && npm test` covers the intent parser (budget formats, brands, models, small talk, follow-up context), the Vietnamese lexicon (negation, diacritics), the blending of model and lexicon scores, and the reply templates.
 
 _Screenshots (captioned, 1920 px wide): the [`AI/`](AI/) folder next to this file._

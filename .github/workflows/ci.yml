@@ -13,13 +13,16 @@ jobs:
   lint:
     name: Lint & format
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: source
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: package-lock.json
+          cache-dependency-path: source/package-lock.json
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
@@ -33,14 +36,14 @@ jobs:
         service: [services/api, services/notification, services/search, services/ai, frontend]
     defaults:
       run:
-        working-directory: ${{ matrix.service }}
+        working-directory: source/${{ matrix.service }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: ${{ matrix.service }}/package-lock.json
+          cache-dependency-path: source/${{ matrix.service }}/package-lock.json
       - run: npm ci
       - run: npm test --if-present
       - name: Build frontend bundle
@@ -95,7 +98,7 @@ jobs:
             type=sha,format=short
       - uses: docker/build-push-action@v6
         with:
-          context: ${{ matrix.context }}
+          context: source/${{ matrix.context }}
           push: ${{ env.PUBLISH == 'true' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
@@ -105,6 +108,9 @@ jobs:
   compose:
     name: Compose config
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: source
     steps:
       - uses: actions/checkout@v4
       - run: docker compose config --quiet

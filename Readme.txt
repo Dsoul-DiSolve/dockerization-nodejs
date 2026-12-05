@@ -3,11 +3,13 @@ Final project — Web Programming with Node.js (502070)
 =====================================================================
 
 QUICK ACCESS
-    Video demo:              https://drive.google.com/drive/folders/165G8fbfpAfPxj1xdSGI5yRQWEr_WNAtH?usp=sharing
+    Video demo:              https://drive.google.com/drive/folders/1NnmD9KxZxU8pSZMvl0P-2qGGDUDbejQG?usp=sharing
     Website (customer):      http://localhost:8080
     Admin:                   http://localhost:8080/admin   (admin@circuit.local / Admin@123)
-    Demo e-mail inbox:       http://localhost:8025
+    Customer account:        customer@circuit.local / Customer@123
+    Demo e-mail inbox:       http://localhost:8025         (no login needed)
     RabbitMQ management UI:  http://localhost:15672       (pcshop / pcshop)
+    All accounts:            see section 3
 
 1. REQUIREMENTS
 ---------------
@@ -19,9 +21,13 @@ QUICK ACCESS
 
 2. RUN (single command)
 -----------------------
-Open a terminal in this folder (the one that contains docker-compose.yml) and run:
+Open a terminal in the "source" folder (the one that contains docker-compose.yml) and run:
 
+    cd source
     docker compose up -d
+
+All the commands below (docker compose ps, docker compose down -v, ...) are also run
+from the "source" folder.
 
 The first start builds the images and downloads MongoDB, Redis, RabbitMQ,
 Elasticsearch and the local AI models (about 400 MB), so it takes several minutes.
@@ -37,19 +43,47 @@ If port 8080 is busy you can use another:     HTTP_PORT=8088 docker compose up -
 
 3. ACCOUNTS WITH PRE-LOADED DATA
 --------------------------------
-Administrator (the only admin):
-    Email:    admin@circuit.local
-    Password: Admin@123
-    -> after login you are taken to http://localhost:8080/admin
+The same accounts are created on every fresh install (the seed is deterministic).
+Login page: http://localhost:8080/login
 
-Customer (orders on several pages, 3 saved addresses, 1,500 loyalty points):
-    Email:    customer@circuit.local
-    Password: Customer@123
+a) Main accounts (use these first)
 
-Other seeded customers (password Password@123) are listed in Admin > Người dùng.
-Some customers were created by guest checkout and have no password yet; one account
-(google.user@circuit.local) is a Google-style account without a password; one account
-is banned (to demonstrate ban/unban).
+    Role       Email                      Password       What to check
+    ---------  -------------------------  -------------  ------------------------------------
+    Admin      admin@circuit.local        Admin@123      Redirected to /admin after login:
+                                                         dashboard, products, users, orders,
+                                                         discount codes. The only admin.
+    Customer   customer@circuit.local     Customer@123   59 orders (pagination in "Đơn hàng
+                                                         của tôi"), 3 saved addresses,
+                                                         1,500 loyalty points to redeem.
+
+b) Other customers - password Password@123 (each has orders and loyalty points)
+
+    huynh.hoang.dung22@circuit.local     le.khanh.ngan19@circuit.local
+    ngo.duc.tuan8@circuit.local          tran.gia.nam25@circuit.local
+    dang.thanh.trang14@circuit.local     vo.bao.duy2@circuit.local
+    vu.ngoc.phuc10@circuit.local         tran.hoang.son12@circuit.local
+    (the full list is in Admin > Người dùng)
+
+c) Special accounts (to demonstrate specific rules)
+
+    Email                              Password       Expected behaviour
+    ---------------------------------  -------------  ------------------------------------
+    hoang.van.thao7@circuit.local      Password@123   BANNED: login is refused with
+                                                      "Tài khoản của bạn đã bị khóa".
+                                                      Unban it in Admin > Người dùng, then
+                                                      the login works.
+    google.user@circuit.local          (none)         Google-style account, no password.
+                                                      Use "Quên mật khẩu" to set one; the
+                                                      e-mail arrives in the demo inbox.
+    vo.van.thao23@circuit.local        (none yet)     Created automatically by guest
+    dang.khanh.tam11@circuit.local                    checkout, no password yet. Use
+                                                      "Quên mật khẩu" to set a password.
+
+d) Other services
+
+    RabbitMQ management UI   http://localhost:15672   user pcshop / password pcshop
+    Demo e-mail inbox        http://localhost:8025    no login (Mailpit)
 
 E-mails (order confirmation, set password, password recovery): when the stack runs
 without Gmail credentials, every e-mail - to any address, including the seeded

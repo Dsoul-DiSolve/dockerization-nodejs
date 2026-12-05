@@ -9,7 +9,7 @@ docker compose up -d        # the only command needed
 # → http://localhost:8080   admin@circuit.local / Admin@123 · customer@circuit.local / Customer@123
 ```
 
-See [`Readme.txt`](Readme.txt) for the grader's guide (accounts, discount codes, guest checkout, scaling checks).
+See [`Readme.txt`](../Readme.txt) for the grader's guide (accounts, discount codes, guest checkout, scaling checks).
 
 ## Architecture
 
@@ -93,7 +93,7 @@ Fixed in compose: `MONGO_URI`, `REDIS_URL`, `RABBITMQ_URL`, `ELASTICSEARCH_URL`,
 Errors always use `{ "error": { "code", "message", "details" } }`. All input is validated with zod; keys starting with `$` or containing `.` are rejected (NoSQL-injection guard).
 
 | Area              | Endpoints                                                                                                                                                                                                                                             |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Catalog           | `GET /categories`, `GET /home`, `GET /products?q&category&tag&brand&minPrice&maxPrice&rating&sort&page`, `GET /products/:slug`                                                                                                                        |
 | Reviews           | `GET/POST /products/:id/reviews[?sentiment=positive\|neutral\|negative]` (comment: anyone; stars: login) — pushed live via socket.io room `product:<id>`, incl. AI sentiment labels                                                                   |
 | AI                | `POST /ai/chat`, `POST /ai/image-search` (multipart `image`), `GET /ai/status`                                                                                                                                                                        |
@@ -125,9 +125,9 @@ cd frontend && npm ci && npm run dev               # Vite on :5173, proxies to t
 
 ## Bonus features
 
-| Bonus                                       | Evidence                                           |
-| ------------------------------------------- | -------------------------------------------------- |
-| CI/CD (GitHub Actions)                      | [`Bonus/CICD.md`](Bonus/CICD.md)                   |
-| Microservices with RabbitMQ                 | [`Bonus/Microservices.md`](Bonus/Microservices.md) |
-| Elasticsearch product search                | [`Bonus/Elasticsearch.md`](Bonus/Elasticsearch.md) |
-| AI: chatbot, image search, review sentiment | [`Bonus/AI.md`](Bonus/AI.md)                       |
+| Bonus                                       | Evidence                                              |
+| ------------------------------------------- | ----------------------------------------------------- |
+| CI/CD (GitHub Actions)                      | [`Bonus/CICD.md`](../Bonus/CICD.md)                   |
+| Microservices with RabbitMQ                 | [`Bonus/Microservices.md`](../Bonus/Microservices.md) |
+| Elasticsearch product search                | [`Bonus/Elasticsearch.md`](../Bonus/Elasticsearch.md) |
+| AI: chatbot, image search, review sentiment | [`Bonus/AI.md`](../Bonus/AI.md)                       |
