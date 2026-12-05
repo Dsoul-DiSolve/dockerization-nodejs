@@ -21,4 +21,4 @@ Tests:
 2. Every commit shows the four job groups; a failing lint/test blocks the Docker build jobs.
 3. The status badge at the top of `README.md` reflects the latest run.
 
-_Screenshots of the Actions runs: add them to this folder._
+_Screenshots of the Actions runs: the [`CICD/`](CICD/) folder next to this file._

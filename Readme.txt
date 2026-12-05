@@ -80,6 +80,7 @@ a usage limit of 1-10 chosen by the admin.
 
 6. HORIZONTAL SCALING — HOW TO VERIFY
 -------------------------------------
+Screenshots of every step below: Bonus/HorizontalScaling/
 The api runs as 3 replicas behind an nginx load balancer (round-robin). The api is
 stateless: JWT in a cookie, carts in MongoDB, rate limits / socket.io / cache in Redis,
 uploads on a shared volume.
@@ -110,6 +111,9 @@ d) Real-time reviews across replicas: open the same product in two browsers; a c
 
 8. BONUS FEATURES IMPLEMENTED (details and evidence in the Bonus folder)
 ------------------------------------------------------------------------
+Screenshots: Bonus/CICD, Bonus/Microservices, Bonus/Elasticsearch, Bonus/AI.
+Teamwork evidence (GitHub Insights): git/
+
 1. CI/CD — GitHub Actions: lint, tests, frontend build and Docker image build per service
    on every push / pull request (.github/workflows/ci.yml).
 2. Microservices — api, notification-service, search-service (+ seed job) communicate
