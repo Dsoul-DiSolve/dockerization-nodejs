@@ -3,7 +3,7 @@ Final project — Web Programming with Node.js (502070)
 =====================================================================
 
 QUICK ACCESS
-    Video demo:              demo.mp4 (in the submission folder)
+    Video demo:              demo/demo.mp4 and the link in demo/Link_demo.txt
     Website (customer):      http://localhost:8080
     Admin:                   http://localhost:8080/admin   (admin@circuit.local / Admin@123)
     Demo e-mail inbox:       http://localhost:8025
