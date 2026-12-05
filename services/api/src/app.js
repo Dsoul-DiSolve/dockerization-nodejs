@@ -14,6 +14,7 @@ import cartRoutes from './modules/cart/cart.routes.js';
 import orderRoutes from './modules/orders/orders.routes.js';
 import reviewRoutes from './modules/reviews/reviews.routes.js';
 import adminRoutes from './modules/admin/admin.routes.js';
+import aiRoutes from './modules/ai/ai.routes.js';
 
 // Builds the Express app without opening any connection, so tests can mount it directly.
 export function createApp() {
@@ -39,6 +40,7 @@ export function createApp() {
   v1.use('/cart', cartRoutes);
   v1.use('/products/:productId/reviews', reviewRoutes);
   v1.use(orderRoutes);
+  v1.use('/ai', aiRoutes);
   v1.use('/admin', adminRoutes);
   app.use('/api/v1', v1);
 

@@ -7,6 +7,7 @@ const env = {
   redisUrl: process.env.REDIS_URL || 'redis://localhost:6379',
   rabbitUrl: process.env.RABBITMQ_URL || 'amqp://guest:guest@localhost:5672',
   searchServiceUrl: process.env.SEARCH_SERVICE_URL || 'http://localhost:4000',
+  aiServiceUrl: process.env.AI_SERVICE_URL || 'http://localhost:5000',
   baseUrl: process.env.BASE_URL || 'http://localhost:8080',
   jwtSecret: process.env.JWT_SECRET || 'dev-only-secret-change-me',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',

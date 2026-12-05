@@ -23,6 +23,7 @@ import './styles/shop.css';
 import './styles/account.css';
 import './styles/admin.css';
 import './styles/chat.css';
+import './styles/ai.css';
 
 import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';

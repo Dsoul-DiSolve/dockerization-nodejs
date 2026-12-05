@@ -2,7 +2,8 @@ import amqp from 'amqplib';
 import env from '../config/env.js';
 
 // Event bus client. The api publishes domain events to a durable topic exchange and
-// consumes only `search.reindex_requested` (sent by search-service when its index is empty).
+// consumes search.reindex_requested (search-service) plus review.sentiment_analyzed and
+// ai.sentiment_backfill_requested (ai-service).
 export const EXCHANGE = 'pcshop.events';
 
 let connection;

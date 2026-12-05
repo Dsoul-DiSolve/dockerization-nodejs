@@ -23,10 +23,12 @@ See [`Readme.txt`](Readme.txt) for the grader's guide (accounts, discount codes,
                          │  api ──► MongoDB (single-node replica set → transactions)        │
                          │      ──► Redis (rate limits, socket.io adapter, cache, ban check)│
                          │      ──► search-service (HTTP, falls back to MongoDB)            │
+                         │      ──► ai-service (HTTP: chatbot, image search)                │
                          │      ──► RabbitMQ  pcshop.events (topic exchange)                │
                          │            ├─► notification-service → Gmail SMTP                 │
                          │            ├─► search-service → Elasticsearch                    │
-                         │            └─► api (search.reindex_requested, competing consumer)│
+                         │            ├─► ai-service (review.created → sentiment)           │
+                         │            └─► api (reindex / sentiment results, competing cons.)│
                          │  seed (one-shot) → MongoDB + uploads volume, before the api      │
                          └──────────────────────────────────────────────────────────────────┘
 ```
@@ -39,6 +41,7 @@ See [`Readme.txt`](Readme.txt) for the grader's guide (accounts, discount codes,
 | `notification`                                | `services/notification` | Consumes events, renders HTML e-mails, sends via nodemailer (Gmail SMTP, or the Mailpit demo inbox when no credentials are set).    |
 | `mailpit`                                     | —                       | Demo SMTP inbox (web UI http://localhost:8025). Receives every e-mail when Gmail credentials are absent; delivers nothing outside.  |
 | `search`                                      | `services/search`       | Owns the Elasticsearch index; consumes product events; serves `/search`.                                                            |
+| `ai`                                          | `services/ai`           | Chatbot, image search, review sentiment. Local ONNX models (CLIP, XLM-RoBERTa) by default; Gemini when `GEMINI_API_KEY` is set.     |
 | `seed`                                        | `seed/`                 | Idempotent seeder (runs once, only on an empty DB) + generated product images.                                                      |
 | `mongo`, `redis`, `rabbitmq`, `elasticsearch` | —                       | Infrastructure with health checks; services wait with `depends_on: service_healthy`.                                                |
 
@@ -75,14 +78,15 @@ c2be959a80ea                     40    33%  ████████████
 
 All values are set in `docker-compose.yml` (`x-app-env`). Secrets are read from a `.env` file next to it (auto-loaded by Compose, git-ignored):
 
-| Variable                                                        | Purpose                                                                                                     |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                      | Google OAuth (redirect URI `http://localhost:8080/api/auth/google/callback`). Empty → Google button hidden. |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Gmail SMTP with an App Password. Empty → e-mails go to the Mailpit demo inbox (http://localhost:8025).      |
-| `JWT_SECRET`                                                    | Optional override of the JWT signing key.                                                                   |
-| `HTTP_PORT`, `RABBITMQ_UI_PORT`, `MAILPIT_UI_PORT`              | Optional host ports (default 8080 / 15672 / 8025).                                                          |
+| Variable                                                        | Purpose                                                                                                                                |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                      | Google OAuth (redirect URI `http://localhost:8080/api/auth/google/callback`). Empty → the Google button explains it is not configured. |
+| `GEMINI_API_KEY`, `GEMINI_MODEL`                                | Optional Google Gemini for the AI features (default model `gemini-2.5-flash`). Empty → local models.                                   |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Gmail SMTP with an App Password. Empty → e-mails go to the Mailpit demo inbox (http://localhost:8025).                                 |
+| `JWT_SECRET`                                                    | Optional override of the JWT signing key.                                                                                              |
+| `HTTP_PORT`, `RABBITMQ_UI_PORT`, `MAILPIT_UI_PORT`              | Optional host ports (default 8080 / 15672 / 8025).                                                                                     |
 
-Fixed in compose: `MONGO_URI`, `REDIS_URL`, `RABBITMQ_URL`, `ELASTICSEARCH_URL`, `SEARCH_SERVICE_URL`, `BASE_URL=http://localhost:8080`, `UPLOADS_DIR`.
+Fixed in compose: `MONGO_URI`, `REDIS_URL`, `RABBITMQ_URL`, `ELASTICSEARCH_URL`, `SEARCH_SERVICE_URL`, `AI_SERVICE_URL`, `BASE_URL=http://localhost:8080`, `UPLOADS_DIR`.
 
 ## API overview (`/api/v1`)
 
@@ -91,7 +95,8 @@ Errors always use `{ "error": { "code", "message", "details" } }`. All input is 
 | Area              | Endpoints                                                                                                                                                                                                                                             |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Catalog           | `GET /categories`, `GET /home`, `GET /products?q&category&tag&brand&minPrice&maxPrice&rating&sort&page`, `GET /products/:slug`                                                                                                                        |
-| Reviews           | `GET/POST /products/:id/reviews` (comment: anyone; stars: login) — pushed live via socket.io room `product:<id>`                                                                                                                                      |
+| Reviews           | `GET/POST /products/:id/reviews[?sentiment=positive\|neutral\|negative]` (comment: anyone; stars: login) — pushed live via socket.io room `product:<id>`, incl. AI sentiment labels                                                                   |
+| AI                | `POST /ai/chat`, `POST /ai/image-search` (multipart `image`), `GET /ai/status`                                                                                                                                                                        |
 | Auth              | `POST /auth/register` (email, full name, address only), `/auth/login`, `/auth/logout`, `GET /auth/me`, `/auth/forgot-password`, `GET/POST /auth/reset-password`, `/auth/change-password`; Google: `GET /api/auth/google`, `/api/auth/google/callback` |
 | Account           | `GET/PATCH /account`, `GET/POST/PUT/DELETE /account/addresses[/:id]`, `POST /account/addresses/:id/default`                                                                                                                                           |
 | Cart              | `GET /cart`, `POST/PATCH /cart/items`, `DELETE /cart/items/:productId/:variantId`                                                                                                                                                                     |
@@ -114,13 +119,15 @@ Errors always use `{ "error": { "code", "message", "details" } }`. All input is 
 npm ci && npm run lint && npm run format:check     # root tooling (ESLint 9 + Prettier)
 cd services/api && npm ci && npm test              # node:test + supertest
 cd services/notification && npm ci && npm test
+cd services/ai && npm ci && npm test
 cd frontend && npm ci && npm run dev               # Vite on :5173, proxies to the stack on :8080
 ```
 
 ## Bonus features
 
-| Bonus                        | Evidence                                           |
-| ---------------------------- | -------------------------------------------------- |
-| CI/CD (GitHub Actions)       | [`Bonus/CICD.md`](Bonus/CICD.md)                   |
-| Microservices with RabbitMQ  | [`Bonus/Microservices.md`](Bonus/Microservices.md) |
-| Elasticsearch product search | [`Bonus/Elasticsearch.md`](Bonus/Elasticsearch.md) |
+| Bonus                                       | Evidence                                           |
+| ------------------------------------------- | -------------------------------------------------- |
+| CI/CD (GitHub Actions)                      | [`Bonus/CICD.md`](Bonus/CICD.md)                   |
+| Microservices with RabbitMQ                 | [`Bonus/Microservices.md`](Bonus/Microservices.md) |
+| Elasticsearch product search                | [`Bonus/Elasticsearch.md`](Bonus/Elasticsearch.md) |
+| AI: chatbot, image search, review sentiment | [`Bonus/AI.md`](Bonus/AI.md)                       |

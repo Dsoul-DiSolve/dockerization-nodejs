@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Camera, Search } from 'lucide-react';
 
 export default function SearchBox({ autoFocus }) {
   const navigate = useNavigate();
@@ -33,6 +33,14 @@ export default function SearchBox({ autoFocus }) {
         autoFocus={autoFocus}
         maxLength={100}
       />
+      <Link
+        to="/image-search"
+        className="search__camera"
+        aria-label="Tìm bằng hình ảnh"
+        title="Tìm bằng hình ảnh"
+      >
+        <Camera size={18} />
+      </Link>
       <button type="submit" className="search__btn" aria-label="Tìm kiếm">
         <Search size={18} />
       </button>

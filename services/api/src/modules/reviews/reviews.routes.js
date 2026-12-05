@@ -13,6 +13,7 @@ import User from '../../models/User.js';
 import { emitToProduct } from '../../socket.js';
 import { invalidate, CACHE_KEYS } from '../../lib/cache.js';
 import { syncProducts } from '../../lib/productEvents.js';
+import { publish } from '../../lib/broker.js';
 
 const router = Router({ mergeParams: true });
 
@@ -22,8 +23,22 @@ const toReview = (r) => ({
   isGuest: !r.user,
   comment: r.comment,
   rating: r.rating,
+  sentiment: r.sentiment?.label ? { label: r.sentiment.label, score: r.sentiment.score } : null,
   createdAt: r.createdAt,
 });
+
+const SENTIMENTS = ['positive', 'neutral', 'negative'];
+
+/** How many of the product's reviews ai-service labelled positive / neutral / negative. */
+async function sentimentSummary(productId) {
+  const rows = await Review.aggregate([
+    { $match: { product: new mongoose.Types.ObjectId(productId), 'sentiment.label': { $in: SENTIMENTS } } },
+    { $group: { _id: '$sentiment.label', n: { $sum: 1 } } },
+  ]);
+  const counts = { positive: 0, neutral: 0, negative: 0 };
+  for (const r of rows) counts[r._id] = r.n;
+  return { ...counts, analyzed: counts.positive + counts.neutral + counts.negative };
+}
 
 async function ratingSummary(productId) {
   const rows = await Rating.aggregate([
@@ -48,26 +63,31 @@ async function ensureProduct(id) {
 
 router.get(
   '/',
-  validate({ params: z.object({ productId: objectId }), query: z.object(pageQuery) }),
+  validate({
+    params: z.object({ productId: objectId }),
+    query: z.object({ ...pageQuery, sentiment: z.enum(SENTIMENTS).optional() }),
+  }),
   async (req, res) => {
     const { productId } = req.valid.params;
-    const { page } = req.valid.query;
+    const { page, sentiment } = req.valid.query;
     const limit = req.valid.query.limit || 5;
     await ensureProduct(productId);
-    const [docs, total, summary, mine] = await Promise.all([
-      Review.find({ product: productId })
+    const filter = { product: productId, ...(sentiment && { 'sentiment.label': sentiment }) };
+    const [docs, total, summary, sentiments, mine] = await Promise.all([
+      Review.find(filter)
         .sort({ createdAt: -1 })
         .skip((page - 1) * limit)
         .limit(limit)
         .lean(),
-      Review.countDocuments({ product: productId }),
+      Review.countDocuments(filter),
       ratingSummary(productId),
+      sentimentSummary(productId),
       req.auth ? Rating.findOne({ product: productId, user: req.auth.id }).lean() : null,
     ]);
     res.json({
       items: docs.map(toReview),
       ...paginate(page, limit, total),
-      summary,
+      summary: { ...summary, sentiment: sentiments },
       myRating: mine?.value || null,
     });
   },
@@ -134,6 +154,10 @@ router.post(
       });
       review = toReview(doc);
       emitToProduct(productId, 'review:created', review);
+      // ai-service labels the sentiment asynchronously and answers with review.sentiment_analyzed.
+      publish('review.created', { id: String(doc._id), productId, comment }).catch((err) =>
+        console.error('[api] publish review.created failed:', err.message),
+      );
     }
 
     res.status(201).json({ review, summary, myRating: rating || null });

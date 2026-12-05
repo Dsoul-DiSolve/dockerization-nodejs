@@ -39,3 +39,5 @@ export const registerLimiter = limiter('register', 60 * 60 * 1000, 10);
 export const forgotLimiter = limiter('forgot', 15 * 60 * 1000, 5);
 export const reviewLimiter = limiter('review', 10 * 60 * 1000, 20);
 export const checkoutLimiter = limiter('checkout', 10 * 60 * 1000, 20);
+export const chatLimiter = limiter('ai-chat', 60 * 1000, 20);
+export const imageSearchLimiter = limiter('ai-image', 10 * 60 * 1000, 30);

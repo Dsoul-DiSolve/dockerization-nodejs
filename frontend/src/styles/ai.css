@@ -1,0 +1,163 @@
+/* ==========================================================================
+   AI features: image search page, review sentiment
+   ========================================================================== */
+
+/* ---------- Image search ---------- */
+.imgsearch {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: var(--sp-6);
+  margin-block: var(--sp-5) var(--sp-6);
+}
+.imgsearch__drop {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.imgsearch__drop.is-dragging {
+  border-color: var(--brand-400);
+  background: var(--brand-50);
+}
+.imgsearch__drop.has-image {
+  border-style: solid;
+  background: var(--ink-50);
+}
+.imgsearch__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+  border: 0;
+  background: none;
+  color: var(--ink-500);
+  cursor: pointer;
+}
+.imgsearch__empty:hover {
+  color: var(--brand-600);
+}
+.imgsearch__preview {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.imgsearch__result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.imgsearch__status {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text-muted);
+}
+.imgsearch__tips {
+  padding-left: var(--sp-4);
+  line-height: 1.8;
+  list-style: disc;
+}
+.imgsearch__detected {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.imgsearch__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-lg);
+}
+.imgsearch__label svg {
+  color: var(--brand-600);
+}
+.imgsearch__alts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.imgsearch__products {
+  margin-bottom: var(--sp-8);
+}
+.imgsearch__products .page-head {
+  margin-bottom: var(--sp-4);
+}
+.section-title {
+  font-size: var(--fs-xl);
+}
+@media (max-width: 767px) {
+  .imgsearch {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Review sentiment ---------- */
+.sentiment {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-full);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sentiment--positive {
+  background: var(--success-50);
+  color: var(--success-700);
+}
+.sentiment--neutral {
+  background: var(--ink-50);
+  color: var(--ink-600);
+}
+.sentiment--negative {
+  background: var(--danger-50);
+  color: var(--danger-700);
+}
+.sentiment-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-block: var(--sp-4);
+}
+.sentiment-bar {
+  display: flex;
+  height: 8px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background: var(--ink-50);
+}
+.sentiment-bar span {
+  transition: width 0.3s;
+}
+.sentiment-bar .is-positive {
+  background: var(--success-600);
+}
+.sentiment-bar .is-neutral {
+  background: var(--ink-300);
+}
+.sentiment-bar .is-negative {
+  background: var(--danger-600);
+}
+.sentiment-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}

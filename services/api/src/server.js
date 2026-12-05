@@ -5,6 +5,7 @@ import { connectMongo, disconnectMongo } from './config/db.js';
 import { getRedis, closeRedis } from './config/redis.js';
 import { connectBroker, closeBroker, consume } from './lib/broker.js';
 import { reindexAll } from './lib/productEvents.js';
+import { backfillSentiment, saveSentiment } from './lib/reviewEvents.js';
 import { initSocket } from './socket.js';
 import { instance } from './middlewares/servedBy.js';
 
@@ -12,6 +13,8 @@ async function main() {
   await connectMongo();
   getRedis();
   await consume('api.search-reindex', ['search.reindex_requested'], reindexAll);
+  await consume('api.review-sentiment', ['review.sentiment_analyzed'], saveSentiment);
+  await consume('api.sentiment-backfill', ['ai.sentiment_backfill_requested'], backfillSentiment);
   await connectBroker();
 
   const server = http.createServer(createApp());

@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [services/api, services/notification, services/search, frontend]
+        service: [services/api, services/notification, services/search, services/ai, frontend]
     defaults:
       run:
         working-directory: ${{ matrix.service }}
@@ -61,6 +61,8 @@ jobs:
             context: services/notification
           - service: search
             context: services/search
+          - service: ai
+            context: services/ai
           - service: frontend
             context: frontend
     steps:

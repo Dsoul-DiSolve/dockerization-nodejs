@@ -12,6 +12,7 @@ const CartPage = lazy(() => import('./pages/CartPage.jsx'));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage.jsx'));
 const OrderSuccessPage = lazy(() => import('./pages/OrderSuccessPage.jsx'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'));
+const ImageSearchPage = lazy(() => import('./pages/ImageSearchPage.jsx'));
 
 const LoginPage = lazy(() => import('./pages/auth/LoginPage.jsx'));
 const RegisterPage = lazy(() => import('./pages/auth/RegisterPage.jsx'));
@@ -45,6 +46,7 @@ export default function App() {
           <Route index element={<HomePage />} />
           <Route path="products" element={<CatalogPage />} />
           <Route path="products/:slug" element={<ProductPage />} />
+          <Route path="image-search" element={<ImageSearchPage />} />
           <Route path="cart" element={<CartPage />} />
           <Route path="checkout" element={<CheckoutPage />} />
           <Route path="order-success/:orderNumber" element={<OrderSuccessPage />} />

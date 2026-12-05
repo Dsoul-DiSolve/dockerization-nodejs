@@ -1,12 +1,10 @@
+import { api } from './api.js';
+
 /**
  * Chat assistant transport — the ONLY place that knows where replies come from.
  *
- * The UI (components/chat/*) talks to `sendChatMessage` and never to the network directly, so
- * plugging in a real AI later means changing just this file:
- *
- *   export async function sendChatMessage(messages, { signal } = {}) {
- *     return api.post('/chat', { messages: toWire(messages) }, { signal });
- *   }
+ * The UI (components/chat/*) talks to `sendChatMessage` and never to the network directly.
+ * Backend: POST /api/v1/ai/chat { messages } -> { content, products, engine }
  *
  * Message shape used across the UI (mirrors LLM chat APIs, so it can be sent as-is):
  *   { id: string, role: 'user' | 'assistant', content: string, products?: ChatProduct[] }
@@ -35,20 +33,10 @@ export function toWire(messages) {
 }
 
 /**
- * Placeholder reply until the AI backend exists. Keeps the same async contract
- * (latency, AbortSignal) so the UI's loading/cancel paths are exercised already.
+ * Ask the shop assistant (api -> ai-service). The api searches the real catalogue, so the
+ * returned products are always items the shop sells, with current prices and stock.
  */
-export async function sendChatMessage(_messages, { signal } = {}) {
-  await new Promise((resolve, reject) => {
-    const t = setTimeout(resolve, 600);
-    signal?.addEventListener('abort', () => {
-      clearTimeout(t);
-      reject(new DOMException('Aborted', 'AbortError'));
-    });
-  });
-  return {
-    content:
-      'Tính năng tư vấn tự động đang được phát triển. Trong lúc chờ, bạn có thể dùng ô tìm kiếm hoặc bộ lọc ở trang Sản phẩm nhé!',
-    products: [],
-  };
+export async function sendChatMessage(messages, { signal } = {}) {
+  const res = await api.post('/ai/chat', { messages: toWire(messages).slice(-12) }, { signal });
+  return { content: res.content, products: res.products || [] };
 }
