@@ -16,4 +16,4 @@
 3. Directly: `docker compose exec search wget -qO- "http://localhost:4000/search?q=ryzen"`.
 4. Fallback: `docker compose stop search` and search again → results still appear (`"engine":"mongodb"`); `docker compose start search` restores ES.
 
-_Screenshots: add them to this folder._
+_Screenshots: the [`Elasticsearch/`](Elasticsearch/) folder next to this file._

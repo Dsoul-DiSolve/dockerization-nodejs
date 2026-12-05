@@ -27,4 +27,4 @@ Decoupling in practice:
 3. As admin, edit a product name → search for the new name in the shop: the change arrives through `product.upserted`.
 4. `docker compose logs api | grep reindex` shows the catalogue re-published when search-service starts.
 
-_Screenshots: add them to this folder._
+_Screenshots: the [`Microservices/`](Microservices/) folder next to this file._
