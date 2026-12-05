@@ -2,6 +2,13 @@ CIRCUIT — E-COMMERCE WEBSITE FOR COMPUTERS & COMPUTER COMPONENTS
 Final project — Web Programming with Node.js (502070)
 =====================================================================
 
+QUICK ACCESS
+    Video demo:              demo.mp4 (in the submission folder)
+    Website (customer):      http://localhost:8080
+    Admin:                   http://localhost:8080/admin   (admin@circuit.local / Admin@123)
+    Demo e-mail inbox:       http://localhost:8025
+    RabbitMQ management UI:  http://localhost:15672       (pcshop / pcshop)
+
 1. REQUIREMENTS
 ---------------
 - Docker Desktop (Docker Engine + Docker Compose v2). Nothing else: no Node.js, no npm install.
