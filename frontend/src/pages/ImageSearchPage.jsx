@@ -63,6 +63,8 @@ export default function ImageSearchPage() {
 
   const data = search.data;
   const detected = data?.detected;
+  // Near-zero guesses (e.g. for a photo of a cat) are noise, not useful suggestions.
+  const alternatives = (detected?.alternatives || []).filter((x) => x.confidence >= 0.05);
 
   return (
     <div className="container">
@@ -145,12 +147,12 @@ export default function ImageSearchPage() {
                   <strong>Không nhận ra sản phẩm máy tính trong ảnh</strong>
                 </div>
               )}
-              {detected.alternatives?.length > 0 && (
+              {alternatives.length > 0 && (
                 <div className="imgsearch__alts">
                   <span className="muted small">
                     {detected.recognized ? 'Hoặc có thể là:' : 'Gần giống nhất:'}
                   </span>
-                  {detected.alternatives.map((a) => (
+                  {alternatives.map((a) => (
                     <Link key={a.slug} to={`/products?category=${a.slug}`} className="chip">
                       {a.name || categoryName(a.slug)} · {pct(a.confidence)}
                     </Link>
