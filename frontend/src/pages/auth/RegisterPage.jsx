@@ -6,6 +6,7 @@ import { useTitle } from '../../lib/hooks.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Field from '../../components/ui/Field.jsx';
+import DemoMailNotice from '../../components/ui/DemoMailNotice.jsx';
 import AddressFields, { emptyAddress, validateAddress } from '../../components/AddressFields.jsx';
 import AuthShell from './AuthShell.jsx';
 
@@ -61,6 +62,7 @@ export default function RegisterPage() {
           <p className="muted">
             Chúng tôi đã gửi liên kết đặt mật khẩu tới <b>{email}</b>. Liên kết có hiệu lực trong 7 ngày.
           </p>
+          <DemoMailNotice />
           <Button to="/login" variant="primary">
             Về trang đăng nhập
           </Button>

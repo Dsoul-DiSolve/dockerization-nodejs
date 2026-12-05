@@ -36,7 +36,8 @@ See [`Readme.txt`](Readme.txt) for the grader's guide (accounts, discount codes,
 | `nginx`                                       | `infra/nginx`           | Only exposed entry point (8080). Round-robin over `api` replicas, re-resolves Docker DNS every 5 s so `--scale` works live.         |
 | `frontend`                                    | `frontend/`             | React 18 + Vite, React Router, TanStack Query, Chart.js, socket.io-client. Built in a multi-stage image and served as static files. |
 | `api` ×3                                      | `services/api`          | Express 5, Mongoose, zod, helmet, express-rate-limit + Redis store, multer, socket.io + Redis adapter, amqplib. Stateless.          |
-| `notification`                                | `services/notification` | Consumes events, renders HTML e-mails, sends via nodemailer (Gmail SMTP).                                                           |
+| `notification`                                | `services/notification` | Consumes events, renders HTML e-mails, sends via nodemailer (Gmail SMTP, or the Mailpit demo inbox when no credentials are set).    |
+| `mailpit`                                     | —                       | Demo SMTP inbox (web UI http://localhost:8025). Receives every e-mail when Gmail credentials are absent; delivers nothing outside.  |
 | `search`                                      | `services/search`       | Owns the Elasticsearch index; consumes product events; serves `/search`.                                                            |
 | `seed`                                        | `seed/`                 | Idempotent seeder (runs once, only on an empty DB) + generated product images.                                                      |
 | `mongo`, `redis`, `rabbitmq`, `elasticsearch` | —                       | Infrastructure with health checks; services wait with `depends_on: service_healthy`.                                                |
@@ -77,9 +78,9 @@ All values are set in `docker-compose.yml` (`x-app-env`). Secrets are read from 
 | Variable                                                        | Purpose                                                                                                     |
 | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                      | Google OAuth (redirect URI `http://localhost:8080/api/auth/google/callback`). Empty → Google button hidden. |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Gmail SMTP with an App Password. Empty → e-mails are logged instead of sent.                                |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Gmail SMTP with an App Password. Empty → e-mails go to the Mailpit demo inbox (http://localhost:8025).      |
 | `JWT_SECRET`                                                    | Optional override of the JWT signing key.                                                                   |
-| `HTTP_PORT`, `RABBITMQ_UI_PORT`                                 | Optional host ports (default 8080 / 15672).                                                                 |
+| `HTTP_PORT`, `RABBITMQ_UI_PORT`, `MAILPIT_UI_PORT`              | Optional host ports (default 8080 / 15672 / 8025).                                                          |
 
 Fixed in compose: `MONGO_URI`, `REDIS_URL`, `RABBITMQ_URL`, `ELASTICSEARCH_URL`, `SEARCH_SERVICE_URL`, `BASE_URL=http://localhost:8080`, `UPLOADS_DIR`.
 

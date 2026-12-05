@@ -296,3 +296,12 @@
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   font-size: var(--fs-sm);
 }
+
+/* "E-mails are in the demo inbox" hint (no Gmail credentials configured) */
+.demo-mail {
+  margin-bottom: var(--sp-4);
+  text-align: left;
+}
+.demo-mail a {
+  white-space: nowrap;
+}

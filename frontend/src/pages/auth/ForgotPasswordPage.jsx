@@ -5,6 +5,7 @@ import { api } from '../../lib/api.js';
 import { useTitle } from '../../lib/hooks.js';
 import Button from '../../components/ui/Button.jsx';
 import Field from '../../components/ui/Field.jsx';
+import DemoMailNotice from '../../components/ui/DemoMailNotice.jsx';
 import AuthShell from './AuthShell.jsx';
 
 export default function ForgotPasswordPage() {
@@ -41,6 +42,7 @@ export default function ForgotPasswordPage() {
         <div className="auth__done">
           <MailCheck size={48} />
           <p>{sent}</p>
+          <DemoMailNotice />
           <Button to="/login" variant="primary">
             Về trang đăng nhập
           </Button>

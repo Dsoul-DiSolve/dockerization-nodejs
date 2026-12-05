@@ -4,14 +4,14 @@ import validate from '../../middlewares/validate.js';
 import { clearAuthCookie, requireAuth, setAuthCookie } from '../../middlewares/auth.js';
 import { forgotLimiter, loginLimiter, registerLimiter } from '../../middlewares/rateLimit.js';
 import { address, email, fullName, password } from '../../lib/schemas.js';
-import { googleEnabled } from '../../config/env.js';
+import { googleEnabled, mailDemoUrl } from '../../config/env.js';
 import User from '../../models/User.js';
 import { mergeGuestCart } from '../cart/cart.service.js';
 import * as auth from './auth.service.js';
 
 const router = Router();
 
-router.get('/config', (_req, res) => res.json({ googleEnabled }));
+router.get('/config', (_req, res) => res.json({ googleEnabled, mailDemoUrl }));
 
 router.get('/me', async (req, res) => {
   if (!req.auth) return res.json({ user: null });

@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import Button from '../components/ui/Button.jsx';
 import { EmptyState } from '../components/ui/States.jsx';
 import OrderView from '../components/order/OrderView.jsx';
+import DemoMailNotice from '../components/ui/DemoMailNotice.jsx';
 
 export default function OrderSuccessPage() {
   useTitle('Đặt hàng thành công');
@@ -41,6 +42,7 @@ export default function OrderSuccessPage() {
           nhận đã được gửi tới <b>{order.email}</b>.
         </p>
       </div>
+      <DemoMailNotice />
       {accountCreated && (
         <div className="notice notice--brand">
           <MailCheck size={20} />

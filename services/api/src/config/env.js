@@ -20,4 +20,10 @@ const env = {
 
 export const isProd = env.nodeEnv === 'production';
 export const googleEnabled = Boolean(env.google.clientId && env.google.clientSecret);
+// No Gmail credentials + a demo SMTP host (docker compose) => e-mails land in the Mailpit
+// demo inbox; the frontend shows this URL next to "check your e-mail" messages.
+export const mailDemoUrl =
+  !(process.env.SMTP_USER && process.env.SMTP_PASS) && process.env.DEMO_SMTP_HOST
+    ? process.env.MAIL_DEMO_URL || null
+    : null;
 export default env;

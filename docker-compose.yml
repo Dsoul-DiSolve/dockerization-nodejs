@@ -26,6 +26,11 @@ x-app-env: &app-env
   SMTP_USER: ${SMTP_USER:-}
   SMTP_PASS: ${SMTP_PASS:-}
   MAIL_FROM: ${MAIL_FROM:-Circuit <no-reply@circuit.local>}
+  # Without Gmail credentials every e-mail goes to the bundled Mailpit demo inbox instead,
+  # so registration, password recovery and order confirmations can still be checked.
+  DEMO_SMTP_HOST: mailpit
+  DEMO_SMTP_PORT: 1025
+  MAIL_DEMO_URL: http://localhost:${MAILPIT_UI_PORT:-8025}
 
 services:
   nginx:
@@ -88,6 +93,24 @@ services:
     depends_on:
       rabbitmq:
         condition: service_healthy
+      mailpit:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Demo inbox (SMTP on :1025 inside the network, web UI on http://localhost:8025).
+  # Used only when SMTP_USER/SMTP_PASS are not set; nothing is delivered to the Internet.
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - '${MAILPIT_UI_PORT:-8025}:8025'
+    environment:
+      MP_MAX_MESSAGES: 500
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 10s
+      timeout: 5s
+      start_period: 5s
+      retries: 10
     restart: unless-stopped
 
   search:
