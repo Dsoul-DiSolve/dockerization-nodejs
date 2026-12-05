@@ -42,7 +42,7 @@ export default function SearchBox({ autoFocus }) {
         <Camera size={18} />
       </Link>
       <button type="submit" className="search__btn" aria-label="Tìm kiếm">
-        <Search size={18} 
+        <Search size={18} />
       </button>
     </form>
   );
