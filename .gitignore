@@ -147,3 +147,8 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Local AI prompt (do not commit)
+PROMPT.md
+
+tempfile/
