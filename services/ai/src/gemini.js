@@ -47,7 +47,10 @@ export async function generateJson({ system, parts, schema }) {
   } catch (err) {
     if (err.status === 400 && schema) data = await call(base);
     else {
-      if (err.status === 401 || err.status === 403 || err.status === 429) disabledUntil = Date.now() + 60_000;
+      // Bad key / quota (401, 403, 429) or retired model (404): stop calling Gemini for a while
+      // instead of adding a failing round-trip to every request.
+      if ([401, 403, 404, 429].includes(err.status))
+        disabledUntil = Date.now() + (err.status === 404 ? 600_000 : 60_000);
       throw err;
     }
   }

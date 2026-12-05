@@ -81,7 +81,7 @@ All values are set in `docker-compose.yml` (`x-app-env`). Secrets are read from 
 | Variable                                                        | Purpose                                                                                                                                |
 | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                      | Google OAuth (redirect URI `http://localhost:8080/api/auth/google/callback`). Empty → the Google button explains it is not configured. |
-| `GEMINI_API_KEY`, `GEMINI_MODEL`                                | Optional Google Gemini for the AI features (default model `gemini-2.5-flash`). Empty → local models.                                   |
+| `GEMINI_API_KEY`, `GEMINI_MODEL`                                | Optional Google Gemini for the AI features (default model `gemini-3.5-flash-lite`). Empty → local models.                              |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Gmail SMTP with an App Password. Empty → e-mails go to the Mailpit demo inbox (http://localhost:8025).                                 |
 | `JWT_SECRET`                                                    | Optional override of the JWT signing key.                                                                                              |
 | `HTTP_PORT`, `RABBITMQ_UI_PORT`, `MAILPIT_UI_PORT`              | Optional host ports (default 8080 / 15672 / 8025).                                                                                     |

@@ -137,7 +137,7 @@ services:
       PORT: 5000
       RABBITMQ_URL: amqp://pcshop:pcshop@rabbitmq:5672
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
     depends_on:
       api:
         condition: service_healthy

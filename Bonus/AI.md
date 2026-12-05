@@ -8,9 +8,9 @@ A dedicated microservice, `ai` (`services/ai`), provides three AI features:
 
 **Hybrid engine.**
 
-- When `GEMINI_API_KEY` is set (optional, in `.env`), the service uses Google Gemini (`gemini-2.5-flash` by default, change it with `GEMINI_MODEL`).
+- When `GEMINI_API_KEY` is set (optional, in `.env`), the service uses Google Gemini (`gemini-3.5-flash-lite` by default, change it with `GEMINI_MODEL`).
 - Without a key, or when Gemini errors out (bad key, quota used up, network down, timeout), every feature runs on **local models baked into the Docker image**. They need no key and no Internet connection, so `docker compose up -d` alone is enough to test everything.
-- After a 401, 403 or 429 response from Gemini, a 60-second circuit breaker skips Gemini.
+- After a 401, 403 or 429 response from Gemini (or a 404 for a retired model), a circuit breaker skips Gemini for 60 seconds (10 minutes for a 404).
 
 | Feature          | Local engine (default)                                                                                                                                                                         | With `GEMINI_API_KEY`                                                             |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
