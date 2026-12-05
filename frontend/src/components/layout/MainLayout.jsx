@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import SiteHeader from './SiteHeader.jsx';
 import SiteFooter from './SiteFooter.jsx';
 import { PageLoader } from '../ui/States.jsx';
+import ChatWidget from '../chat/ChatWidget.jsx';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -23,6 +24,7 @@ export default function MainLayout() {
         </Suspense>
       </main>
       <SiteFooter />
+      <ChatWidget />
     </div>
   );
 }
