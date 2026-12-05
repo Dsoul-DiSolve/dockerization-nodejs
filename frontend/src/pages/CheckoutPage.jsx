@@ -128,7 +128,10 @@ export default function CheckoutPage() {
 
   const savedAddresses = useMemo(() => user?.addresses || [], [user]);
   if (authLoading || cartLoading) return <PageLoader />;
-  if (!cart?.items.length && !placeMut.isPending) return <Navigate to="/cart" replace />;
+  // After a successful order the cart refetches empty while the (lazy) success page is still loading;
+  // without the isSuccess check this redirect would win the race and land the buyer on an empty cart.
+  if (!cart?.items.length && !placeMut.isPending && !placeMut.isSuccess)
+    return <Navigate to="/cart" replace />;
 
   const chooseSaved = (id) => {
     setAddressId(id);

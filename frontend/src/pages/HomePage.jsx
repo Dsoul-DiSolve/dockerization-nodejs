@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, BadgePercent, Flame, ShieldCheck, Sparkles, Truck, UserCheck } from 'lucide-react';
+import { ArrowRight, BadgePercent, ShieldCheck, Truck, UserCheck } from 'lucide-react';
 import { api } from '../lib/api.js';
-import { CATEGORIES, categoryIcon } from '../lib/categories.js';
+import { CATEGORIES } from '../lib/categories.js';
 import { useTitle } from '../lib/hooks.js';
 import Button from '../components/ui/Button.jsx';
 import { ErrorState } from '../components/ui/States.jsx';
@@ -15,16 +15,13 @@ const PERKS = [
   { icon: UserCheck, title: 'Không cần tài khoản', text: 'Đặt hàng nhanh chỉ với email' },
 ];
 
-function Section({ eyebrow, title, icon: Icon, to, items, loading }) {
+function Section({ eyebrow, title, to, items, loading }) {
   return (
     <section className="container section">
       <div className="section__head">
         <div>
           <span className="section__eyebrow">{eyebrow}</span>
-          <h2 className="section__title row" style={{ gap: 10 }}>
-            {Icon && <Icon size={24} className="section__icon" />}
-            {title}
-          </h2>
+          <h2 className="section__title">{title}</h2>
         </div>
         <Link to={to} className="link-arrow">
           Xem tất cả <ArrowRight size={16} />
@@ -109,7 +106,6 @@ export default function HomePage() {
           <Section
             eyebrow="Vừa cập bến"
             title="Sản phẩm mới"
-            icon={Sparkles}
             to="/products?sort=newest"
             items={data?.newProducts}
             loading={isLoading}
@@ -117,7 +113,6 @@ export default function HomePage() {
           <Section
             eyebrow="Được tin chọn"
             title="Bán chạy nhất"
-            icon={Flame}
             to="/products?sort=best-selling"
             items={data?.bestSellers}
             loading={isLoading}
@@ -127,7 +122,6 @@ export default function HomePage() {
               key={c.slug}
               eyebrow="Danh mục nổi bật"
               title={c.name}
-              icon={categoryIcon(c.slug)}
               to={`/products?category=${c.slug}`}
               items={c.items}
             />

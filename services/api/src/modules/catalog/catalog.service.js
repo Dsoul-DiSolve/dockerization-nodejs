@@ -75,8 +75,13 @@ function buildFilter({ category, tag, minPrice, maxPrice, rating, q }, { include
   }
   if (rating) filter.avgRating = { $gte: rating };
   if (q) {
-    const rx = new RegExp(escapeRegex(q), 'i');
-    filter.$or = [{ name: rx }, { brand: rx }, { tags: rx }, { shortDescription: rx }];
+    // Every word must appear somewhere (name, brand, tags or description), in any order,
+    // so "asus strix" matches "ASUS ROG Strix …".
+    const words = q.trim().split(/\s+/).filter(Boolean).slice(0, 8);
+    filter.$and = words.map((w) => {
+      const rx = new RegExp(escapeRegex(w), 'i');
+      return { $or: [{ name: rx }, { brand: rx }, { tags: rx }, { shortDescription: rx }] };
+    });
   }
   if (includeBrand && brands?.length) filter.brand = { $in: brands };
   return filter;

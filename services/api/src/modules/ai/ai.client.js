@@ -1,8 +1,6 @@
 import env from '../../config/env.js';
 import AppError from '../../lib/AppError.js';
 
-// HTTP client for ai-service. Any failure (service down, timeout) becomes a 503 so the
-// frontend can show a friendly "assistant unavailable" message; the rest of the shop is unaffected.
 const unavailable = () =>
   new AppError(503, 'AI_UNAVAILABLE', 'Trợ lý AI đang tạm thời không khả dụng, vui lòng thử lại sau');
 
