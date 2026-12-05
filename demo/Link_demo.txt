@@ -1,0 +1,10 @@
+VIDEO DEMO - CIRCUIT (Final project Web Programming with Node.js 502070)
+
+Link video demo (1080p, có thuyết minh):
+    <dán link vào đây>
+
+File video: demo.mp4 (đặt trong thư mục này)
+
+Tài khoản dùng trong video:
+    Admin:    admin@circuit.local / Admin@123
+    Khách:    customer@circuit.local / Customer@123
