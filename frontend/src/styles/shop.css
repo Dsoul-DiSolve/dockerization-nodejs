@@ -1349,6 +1349,14 @@
   letter-spacing: 0.1em;
   font-weight: 700;
 }
+/* The typed code stays bold uppercase; the hint text is plain, smaller and in another font. */
+.promo__row .input::placeholder {
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+}
 .points__row .input {
   max-width: 160px;
 }

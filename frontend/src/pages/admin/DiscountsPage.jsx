@@ -10,6 +10,16 @@ import { StatusBadge } from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Field from '../../components/ui/Field.jsx';
 import { EmptyState, ErrorState, PageLoader } from '../../components/ui/States.jsx';
+import { RowDetailCell, RowDetailHead, RowDetailSheet } from '../../components/admin/RowDetail.jsx';
+
+const usageBadge = (d) =>
+  d.usedCount >= d.usageLimit ? (
+    <span className="badge badge--danger">Hết lượt</span>
+  ) : d.usedCount > 0 ? (
+    <span className="badge badge--warning">Đang dùng</span>
+  ) : (
+    <span className="badge badge--success">Chưa dùng</span>
+  );
 
 // Discount management = view the list (with the orders that used each code) + create. Nothing else.
 export default function DiscountsPage() {
@@ -23,6 +33,7 @@ export default function DiscountsPage() {
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [open, setOpen] = useState(null);
+  const [detail, setDetail] = useState(null);
 
   const create = async (e) => {
     e.preventDefault();
@@ -114,10 +125,11 @@ export default function DiscountsPage() {
                 <tr>
                   <th />
                   <th>Mã</th>
-                  <th>Thời gian tạo</th>
+                  <th className="hide-mobile">Thời gian tạo</th>
                   <th className="num">Giảm</th>
-                  <th>Đã dùng / Giới hạn</th>
+                  <th className="hide-mobile">Đã dùng / Giới hạn</th>
                   <th>Trạng thái</th>
+                  <RowDetailHead />
                 </tr>
               </thead>
               <tbody>
@@ -131,11 +143,11 @@ export default function DiscountsPage() {
                         <td>
                           <code className="code">{d.code}</code>
                         </td>
-                        <td className="tabular">{formatDateTime(d.createdAt)}</td>
+                        <td className="tabular hide-mobile">{formatDateTime(d.createdAt)}</td>
                         <td className="num">
                           <b>{d.percent}%</b>
                         </td>
-                        <td>
+                        <td className="hide-mobile">
                           <div className="usage">
                             <div className="usage__bar">
                               <span
@@ -148,20 +160,13 @@ export default function DiscountsPage() {
                             </span>
                           </div>
                         </td>
-                        <td>
-                          {full ? (
-                            <span className="badge badge--danger">Hết lượt</span>
-                          ) : d.usedCount > 0 ? (
-                            <span className="badge badge--warning">Đang dùng</span>
-                          ) : (
-                            <span className="badge badge--success">Chưa dùng</span>
-                          )}
-                        </td>
+                        <td>{usageBadge(d)}</td>
+                        <RowDetailCell onOpen={() => setDetail(d)} />
                       </tr>
                       {expanded && (
                         <tr className="subrow">
                           <td />
-                          <td colSpan={5}>
+                          <td colSpan={6}>
                             {d.orders.length === 0 ? (
                               <p className="muted">Chưa có đơn hàng nào dùng mã này.</p>
                             ) : (
@@ -169,9 +174,9 @@ export default function DiscountsPage() {
                                 <thead>
                                   <tr>
                                     <th>Đơn hàng</th>
-                                    <th>Khách hàng</th>
-                                    <th>Ngày</th>
-                                    <th className="num">Giảm</th>
+                                    <th className="hide-mobile">Khách hàng</th>
+                                    <th className="hide-mobile">Ngày</th>
+                                    <th className="num hide-mobile">Giảm</th>
                                     <th className="num">Tổng tiền</th>
                                     <th>Trạng thái</th>
                                   </tr>
@@ -184,9 +189,9 @@ export default function DiscountsPage() {
                                           {o.orderNumber}
                                         </Link>
                                       </td>
-                                      <td>{o.customerName}</td>
-                                      <td className="tabular">{formatDateTime(o.createdAt)}</td>
-                                      <td className="num">−{formatPrice(o.discountAmount)}</td>
+                                      <td className="hide-mobile">{o.customerName}</td>
+                                      <td className="tabular hide-mobile">{formatDateTime(o.createdAt)}</td>
+                                      <td className="num hide-mobile">−{formatPrice(o.discountAmount)}</td>
                                       <td className="num">{formatPrice(o.total)}</td>
                                       <td>
                                         <StatusBadge status={o.status} />
@@ -206,6 +211,43 @@ export default function DiscountsPage() {
             </table>
           </div>
         </section>
+      )}
+      {detail && (
+        <RowDetailSheet
+          open
+          onClose={() => setDetail(null)}
+          title={`Mã ${detail.code}`}
+          fields={[
+            { label: 'Thời gian tạo', value: formatDateTime(detail.createdAt) },
+            { label: 'Giảm', value: <b>{detail.percent}%</b> },
+            { label: 'Đã dùng / Giới hạn', value: `${detail.usedCount} / ${detail.usageLimit}` },
+            { label: 'Trạng thái', value: usageBadge(detail) },
+          ]}
+        >
+          <div className="detail-sublist">
+            <p className="detail-sublist__title">Đơn hàng đã áp mã ({detail.orders.length})</p>
+            {detail.orders.length === 0 ? (
+              <p className="muted">Chưa có đơn hàng nào dùng mã này.</p>
+            ) : (
+              detail.orders.map((o) => (
+                <div key={o.id} className="detail-sublist__item">
+                  <div className="row">
+                    <Link to={`/admin/orders/${o.id}`} className="strong-link tabular">
+                      {o.orderNumber}
+                    </Link>
+                    <StatusBadge status={o.status} />
+                  </div>
+                  <span>{o.customerName}</span>
+                  <span className="muted tabular">{formatDateTime(o.createdAt)}</span>
+                  <div className="row">
+                    <span className="muted">Giảm −{formatPrice(o.discountAmount)}</span>
+                    <b>{formatPrice(o.total)}</b>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </RowDetailSheet>
       )}
     </div>
   );

@@ -1,13 +1,23 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Search, Users } from 'lucide-react';
+import { ExternalLink, Search, Users } from 'lucide-react';
 import { api } from '../../lib/api.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
 import { useTitle } from '../../lib/hooks.js';
 import Badge from '../../components/ui/Badge.jsx';
+import Button from '../../components/ui/Button.jsx';
 import Pagination from '../../components/ui/Pagination.jsx';
 import { EmptyState, ErrorState, PageLoader } from '../../components/ui/States.jsx';
+import { RowDetailCell, RowDetailHead, RowDetailSheet } from '../../components/admin/RowDetail.jsx';
+
+const roleBadge = (u) =>
+  u.role === 'admin' ? <Badge tone="brand">Quản trị</Badge> : <Badge plain>Khách hàng</Badge>;
+const statusBadge = (u) =>
+  u.isBanned ? <Badge tone="danger">Đã khóa</Badge> : <Badge tone="success">Hoạt động</Badge>;
+const loginMethods = (u) =>
+  [u.hasPassword && 'Mật khẩu', u.googleLinked && 'Google'].filter(Boolean).join(' · ') ||
+  'Chưa đặt mật khẩu';
 
 export default function UsersPage() {
   useTitle('Quản lý người dùng');
@@ -15,6 +25,7 @@ export default function UsersPage() {
   const page = Math.max(1, Number(params.get('page')) || 1);
   const q = params.get('q') || '';
   const [term, setTerm] = useState(q);
+  const [detail, setDetail] = useState(null);
   useEffect(() => {
     setTerm(q);
   }, [q]);
@@ -63,12 +74,13 @@ export default function UsersPage() {
               <thead>
                 <tr>
                   <th>Họ tên</th>
-                  <th>Email</th>
-                  <th>Vai trò</th>
-                  <th className="num">Điểm</th>
-                  <th>Đăng nhập</th>
-                  <th>Ngày tạo</th>
+                  <th className="hide-mobile">Email</th>
+                  <th className="hide-mobile">Vai trò</th>
+                  <th className="num hide-mobile">Điểm</th>
+                  <th className="hide-mobile">Đăng nhập</th>
+                  <th className="hide-mobile">Ngày tạo</th>
                   <th>Trạng thái</th>
+                  <RowDetailHead />
                 </tr>
               </thead>
               <tbody>
@@ -79,34 +91,39 @@ export default function UsersPage() {
                         {u.fullName}
                       </Link>
                     </td>
-                    <td>{u.email}</td>
-                    <td>
-                      {u.role === 'admin' ? (
-                        <Badge tone="brand">Quản trị</Badge>
-                      ) : (
-                        <Badge plain>Khách hàng</Badge>
-                      )}
-                    </td>
-                    <td className="num">{formatNumber(u.loyaltyPoints)}</td>
-                    <td className="muted">
-                      {[u.hasPassword && 'Mật khẩu', u.googleLinked && 'Google']
-                        .filter(Boolean)
-                        .join(' · ') || 'Chưa đặt mật khẩu'}
-                    </td>
-                    <td className="tabular">{formatDate(u.createdAt)}</td>
-                    <td>
-                      {u.isBanned ? (
-                        <Badge tone="danger">Đã khóa</Badge>
-                      ) : (
-                        <Badge tone="success">Hoạt động</Badge>
-                      )}
-                    </td>
+                    <td className="hide-mobile">{u.email}</td>
+                    <td className="hide-mobile">{roleBadge(u)}</td>
+                    <td className="num hide-mobile">{formatNumber(u.loyaltyPoints)}</td>
+                    <td className="muted hide-mobile">{loginMethods(u)}</td>
+                    <td className="tabular hide-mobile">{formatDate(u.createdAt)}</td>
+                    <td>{statusBadge(u)}</td>
+                    <RowDetailCell onOpen={() => setDetail(u)} />
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         </section>
+      )}
+      {detail && (
+        <RowDetailSheet
+          open
+          onClose={() => setDetail(null)}
+          title={detail.fullName}
+          fields={[
+            { label: 'Email', value: detail.email },
+            { label: 'Vai trò', value: roleBadge(detail) },
+            { label: 'Điểm', value: formatNumber(detail.loyaltyPoints) },
+            { label: 'Đăng nhập', value: loginMethods(detail) },
+            { label: 'Ngày tạo', value: formatDate(detail.createdAt) },
+            { label: 'Trạng thái', value: statusBadge(detail) },
+          ]}
+          actions={
+            <Button to={`/admin/users/${detail.id}`} variant="primary" icon={<ExternalLink size={16} />}>
+              Quản lý tài khoản
+            </Button>
+          }
+        />
       )}
       {data && (
         <Pagination

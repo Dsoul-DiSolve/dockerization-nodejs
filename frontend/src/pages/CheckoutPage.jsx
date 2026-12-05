@@ -464,7 +464,7 @@ export default function CheckoutPage() {
                     className="input"
                     value={codeInput}
                     maxLength={5}
-                    placeholder="VD: NEW10"
+                    placeholder="Nhập mã giảm giá"
                     onChange={(e) => setCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
                   />
                   <Button type="submit" variant="dark" loading={quoting && Boolean(appliedCode)}>

@@ -7,6 +7,7 @@ import { useTitle } from '../../lib/hooks.js';
 import Button from '../../components/ui/Button.jsx';
 import Field from '../../components/ui/Field.jsx';
 import { ErrorState, PageLoader } from '../../components/ui/States.jsx';
+import { RowDetailCell, RowDetailHead, RowDetailSheet } from '../../components/admin/RowDetail.jsx';
 
 export default function CategoriesPage() {
   useTitle('Quản lý danh mục');
@@ -19,6 +20,7 @@ export default function CategoriesPage() {
   const [errors, setErrors] = useState({});
   const [editing, setEditing] = useState(null);
   const [editName, setEditName] = useState('');
+  const [detail, setDetail] = useState(null);
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ['admin', 'categories'] });
@@ -88,9 +90,10 @@ export default function CategoriesPage() {
             <thead>
               <tr>
                 <th>Tên danh mục</th>
-                <th>Slug</th>
-                <th className="num">Số sản phẩm</th>
+                <th className="hide-mobile">Slug</th>
+                <th className="num hide-mobile">Số sản phẩm</th>
                 <th />
+                <RowDetailHead />
               </tr>
             </thead>
             <tbody>
@@ -109,8 +112,8 @@ export default function CategoriesPage() {
                       <strong>{c.name}</strong>
                     )}
                   </td>
-                  <td className="muted">{c.slug}</td>
-                  <td className="num">{c.productCount}</td>
+                  <td className="muted hide-mobile">{c.slug}</td>
+                  <td className="num hide-mobile">{c.productCount}</td>
                   <td>
                     <div className="row-actions">
                       {editing === c.id ? (
@@ -153,12 +156,38 @@ export default function CategoriesPage() {
                       )}
                     </div>
                   </td>
+                  <RowDetailCell onOpen={() => setDetail(c)} />
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </section>
+      {detail && (
+        <RowDetailSheet
+          open
+          onClose={() => setDetail(null)}
+          title={detail.name}
+          fields={[
+            { label: 'Tên danh mục', value: detail.name },
+            { label: 'Slug', value: detail.slug },
+            { label: 'Số sản phẩm', value: detail.productCount },
+          ]}
+          actions={
+            <Button
+              variant="primary"
+              icon={<Pencil size={16} />}
+              onClick={() => {
+                setEditing(detail.id);
+                setEditName(detail.name);
+                setDetail(null);
+              }}
+            >
+              Đổi tên
+            </Button>
+          }
+        />
+      )}
     </div>
   );
 }

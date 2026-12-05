@@ -524,3 +524,90 @@ tr.table--clickable {
   background: var(--ink-50);
   font-size: var(--fs-sm);
 }
+
+/* ---------- Admin tables on phones ----------
+   Secondary columns (.hide-mobile) collapse on narrow screens and a trailing "details" button
+   (.only-mobile) opens a dialog with every field of the row (components/admin/RowDetail.jsx). */
+.table .only-mobile {
+  display: none;
+}
+.cell-detail {
+  width: 1%;
+  text-align: right;
+}
+@media (max-width: 767px) {
+  .table .hide-mobile {
+    display: none;
+  }
+  .table .only-mobile {
+    display: table-cell;
+  }
+  .table th,
+  .table td {
+    padding-inline: var(--sp-3);
+  }
+  .table .cell-product {
+    min-width: 0;
+  }
+  .table .cell-product img {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+}
+
+.detail-list {
+  display: grid;
+  margin: 0;
+}
+.detail-list__row {
+  display: grid;
+  grid-template-columns: minmax(96px, 38%) 1fr;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+.detail-list__row:last-child {
+  border-bottom: 0;
+}
+.detail-list dt {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.detail-list dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.detail-sublist {
+  display: grid;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+}
+.detail-sublist__title {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.detail-sublist__item {
+  display: grid;
+  gap: 2px;
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
+}
+.detail-sublist__item .row {
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.modal__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  padding: var(--sp-4) var(--sp-5);
+  border-top: 1px solid var(--border);
+}
